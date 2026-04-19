@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#1A5D4C">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="GoMove Corridas">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="GoMove">
+    <meta name="description" content="Aplicativo de corridas - Motorista e Passageiro">
+    <link rel="manifest" href="data:application/manifest+json,{
+        \"name\": \"GoMove Corridas\",
+        \"short_name\": \"GoMove\",
+        \"description\": \"Solicite e aceite corridas facilmente\",
+        \"start_url\": \".\",
+        \"display\": \"standalone\",
+        \"theme_color\": \"#1A5D4C\",
+        \"background_color\": \"#ffffff\",
+        \"icons\": [
+            {
+                \"src\": \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231A5D4C'/%3E%3Ctext x='50' y='67' font-size='50' text-anchor='middle' fill='white' font-family='Arial'%3E🚗%3C/text%3E%3C/svg%3E\",
+                \"sizes\": \"any\",
+                \"type\": \"image/svg+xml\",
+                \"purpose\": \"any maskable\"
+            }
+        ]
+    }">
+    <title>GoMove Corridas - Instale no seu celular</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Banner de instalação */
+        .install-banner {
+            background: linear-gradient(135deg, #1A5D4C 0%, #2E8B73 100%);
+            color: white;
+            padding: 16px 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .install-banner:hover {
+            transform: scale(1.01);
+        }
+        .install-text {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex: 1;
+        }
+        .install-text i {
+            font-size: 2rem;
+        }
+        .install-text div h3 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+        .install-text div p {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+        .install-btn {
+            background: white;
+            color: #1A5D4C;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .install-btn:hover {
+            transform: scale(1.05);
+        }
+        .hidden-banner {
+            display: none;
+        }
+
+        .app-dashboard {
+            max-width: 1500px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 32px;
+            justify-content: center;
+        }
+
+        .card {
+            flex: 1;
+            min-width: 360px;
+            background: #ffffff;
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            transition: all 0.25s ease;
+        }
+
+        .card-header {
+            padding: 1.5rem 1.8rem;
+            color: white;
+        }
+
+        .header-driver {
+            background: linear-gradient(145deg, #0B2B26 0%, #1A5D4C 100%);
+        }
+
+        .header-rider {
+            background: linear-gradient(145deg, #2C1A3A 0%, #5B3A7A 100%);
+        }
+
+        .profile-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .profile-title i {
+            font-size: 1.9rem;
+            background: rgba(255,255,255,0.2);
+            padding: 10px;
+            border-radius: 60px;
+        }
+
+        .status-chip {
+            margin-top: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.18);
+            backdrop-filter: blur(6px);
+            padding: 6px 18px;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .card-content {
+            padding: 1.8rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #4A5B6E;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input, select {
+            padding: 12px 18px;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 60px;
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            transition: 0.2s;
+            background: #FEFEFE;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2F855A;
+            box-shadow: 0 0 0 3px rgba(47,133,90,0.2);
+        }
+
+        .btn-primary {
+            background: #000;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: 0.2s;
+        }
+
+        .driver-btn { background: #1A5D4C; }
+        .driver-btn:hover { background: #0F4236; transform: scale(0.98); }
+        .rider-btn { background: #6B3FAF; }
+        .rider-btn:hover { background: #4F2C85; transform: scale(0.98); }
+
+        .trip-card {
+            background: #F9FAFE;
+            border-radius: 1.8rem;
+            padding: 1.2rem;
+            margin-top: 1.8rem;
+            border: 1px solid #EDF2F7;
+        }
+
+        .trip-header {
+            font-weight: 800;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px dashed #DCE5EF;
+            padding-bottom: 10px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .info-label { font-weight: 500; color: #5B6E8C; }
+        .info-value { font-weight: 700; color: #0F172A; }
+        .price-highlight { font-size: 1.3rem; font-weight: 800; color: #0F6E4A; }
+
+        .map-mock {
+            background: #E9EEF4;
+            height: 100px;
+            border-radius: 1.5rem;
+            margin: 1rem 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #2D3E5F;
+            background-image: radial-gradient(circle at 20% 40%, #CDD9ED 1.2px, transparent 1px);
+            background-size: 22px 22px;
+        }
+
+        .action-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .small-btn {
+            flex: 1;
+            background: white;
+            border: 1px solid #CBD5E1;
+            padding: 10px;
+            border-radius: 60px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .small-btn.danger { color: #B91C1C; border-color: #FECACA; }
+        .small-btn.success { color: #0F6E4A; border-color: #C6F6D5; }
+        .empty-message { text-align: center; padding: 24px 12px; color: #6C757D; font-size: 0.85rem; }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.85);
+            color: white;
+            padding: 12px 26px;
+            border-radius: 60px;
+            font-weight: 500;
+            z-index: 2000;
+            backdrop-filter: blur(12px);
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 800px) {
+            body { padding: 12px; }
+            .card-content { padding: 1.4rem; }
+            .toast-msg { white-space: normal; text-align: center; max-width: 90%; font-size: 0.8rem; }
+        }
+
+        /* Guia de instalação flutuante */
+        .install-guide {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 60px;
+            padding: 12px 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            z-index: 999;
+            cursor: pointer;
+            border: 1px solid #E2E8F0;
+        }
+        .install-guide i {
+            font-size: 1.2rem;
+            color: #1A5D4C;
+        }
+        @media (max-width: 600px) {
+            .install-guide { bottom: 10px; right: 10px; padding: 8px 16px; font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Banner de instalação PWA -->
+<div id="installBanner" class="install-banner hidden-banner">
+    <div class="install-text">
+        <i class="fas fa-download"></i>
+        <div>
+            <h3>📱 Instalar GoMove no seu celular</h3>
+            <p>Toque aqui para instalar como aplicativo e usar como app nativo</p>
+        </div>
+    </div>
+    <button id="installButton" class="install-btn">Instalar agora</button>
+</div>
+
+<div class="app-dashboard">
+    <!-- PAINEL MOTORISTA -->
+    <div class="card">
+        <div class="card-header header-driver">
+            <div class="profile-title">
+                <i class="fas fa-car-side"></i>
+                <span>Motorista</span>
+            </div>
+            <div class="status-chip">
+                <i class="fas fa-circle" style="font-size: 10px; color: #2DD4BF;"></i> 
+                <span id="driverStatusText">Online | Disponível</span>
+            </div>
+        </div>
+        <div class="card-content">
+            <form id="driverProfileForm">
+                <div class="input-group">
+                    <label><i class="fas fa-user"></i> Nome completo</label>
+                    <input type="text" id="driverFullName" value="Lucas Andrade" required>
+                </div>
+                <div class="input-group">
+                    <label><i class="fas fa-car"></i> Veículo</label>
+                    <input type="text" id="driverCarModel" value="Hyundai HB20 - XYZ4B78" required>
+                </div>
+                <div class="input-group">
+                    <label><i class="fas fa-map-marker-alt"></i> Posição atual</label>
+                    <select id="driverCurrLocation">
+                        <option value="Av. Paulista, 1200">Av. Paulista, 1200</option>
+                        <option value="Shopping Ibirapuera">Shopping Ibirapuera</option>
+                        <option value="Estação Faria Lima">Estação Faria Lima</option>
+                        <option value="Parque Ibirapuera">Parque Ibirapuera</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary driver-btn"><i class="fas fa-sync-alt"></i> Atualizar & Online</button>
+            </form>
+            <div id="driverActiveTripContainer" class="trip-card">
+                <div class="trip-header">
+                    <span><i class="fas fa-route"></i> Corrida Ativa</span>
+                    <span id="driverTripBadge">Nenhuma</span>
+                </div>
+                <div id="driverTripDynamicContent">
+                    <div class="empty-message"><i class="fas fa-clock"></i> Aguardando solicitação</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAINEL PASSAGEIRO -->
+    <div class="card">
+        <div class="card-header header-rider">
+            <div class="profile-title">
+                <i class="fas fa-user-friends"></i>
+                <span>Passageiro</span>
+            </div>
+            <div class="status-chip"><i class="fas fa-map-pin"></i> Solicite sua viagem</div>
+        </div>
+        <div class="card-content">
+            <form id="riderRequestForm">
+                <div class="input-group">
+                    <label><i class="fas fa-user"></i> Seu nome</label>
+                    <input type="text" id="riderUserName" value="Camila Oliveira" required>
+                </div>
+                <div class="input-group">
+                    <label><i class="fas fa-location-dot"></i> Partida</label>
+                    <select id="pickupSelect">
+                        <option value="Av. Paulista, 1200">Av. Paulista, 1200</option>
+                        <option value="Shopping Ibirapuera">Shopping Ibirapuera</option>
+                        <option value="Estação Faria Lima">Estação Faria Lima</option>
+                        <option value="Parque Ibirapuera">Parque Ibirapuera</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label><i class="fas fa-flag-checkered"></i> Destino</label>
+                    <select id="destinationSelect">
+                        <option value="Aeroporto de Congonhas">Aeroporto de Congonhas</option>
+                        <option value="Centro - Praça da Sé">Centro - Praça da Sé</option>
+                        <option value="Shopping Morumbi">Shopping Morumbi</option>
+                        <option value="Vila Olímpia">Vila Olímpia</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary rider-btn"><i class="fas fa-taxi"></i> Solicitar corrida</button>
+            </form>
+            <div id="passengerTripCard" class="trip-card">
+                <div class="trip-header">
+                    <span><i class="fas fa-info-circle"></i> Minha viagem</span>
+                    <span id="passengerStatusBadge">Nenhuma</span>
+                </div>
+                <div id="passengerTripContent">
+                    <div class="empty-message"><i class="fas fa-search-location"></i> Clique em "Solicitar corrida"</div>
+                </div>
+                <div id="cancelPassengerBtnWrapper" style="display: none; margin-top: 16px;">
+                    <button id="cancelRideByPassengerBtn" class="small-btn danger" style="width:100%;"><i class="fas fa-ban"></i> Cancelar corrida</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="install-guide" id="installGuide">
+    <i class="fas fa-mobile-alt"></i>
+    <span>📲 Instalar App</span>
+</div>
+
+<script>
+    // ========== LÓGICA DO APLICATIVO 100% FUNCIONAL ==========
+    let driver = {
+        name: "Lucas Andrade",
+        vehicle: "Hyundai HB20 - XYZ4B78",
+        location: "Av. Paulista, 1200",
+        isOnline: true,
+        activeRide: null,
+    };
+
+    let passenger = {
+        name: "Camila Oliveira",
+        activeRide: null,
+    };
+
+    let rideCounter = 1001;
+
+    function calculatePrice(pickup, dropoff) {
+        const base = 7.5;
+        const extra = (pickup.length + dropoff.length) % 12;
+        return parseFloat((base + (extra * 0.85) + 2.3).toFixed(2));
+    }
+
+    function showMessage(text, bg = "#1F2A3E") {
+        const toast = document.createElement("div");
+        toast.className = "toast-msg";
+        toast.innerText = text;
+        toast.style.backgroundColor = bg;
+        document.body.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = "0";
+            setTimeout(() => toast.remove(), 500);
+        }, 2800);
+    }
+
+    function refreshAllUI() {
+        // Motorista
+        document.getElementById("driverFullName").value = driver.name;
+        document.getElementById("driverCarModel").value = driver.vehicle;
+        document.getElementById("driverCurrLocation").value = driver.location;
+        document.getElementById("driverStatusText").innerHTML = driver.isOnline ? 'Online | Disponível' : 'Offline';
+        
+        const driverTripDiv = document.getElementById("driverTripDynamicContent");
+        const driverTripBadge = document.getElementById("driverTripBadge");
+        
+        if (driver.activeRide) {
+            const ride = driver.activeRide;
+            let statusLabel = ride.status === "requested" ? "🟡 Solicitada" : (ride.status === "accepted" ? "🔵 Aceita" : (ride.status === "started" ? "🟢 Em andamento" : "✅ Finalizada"));
+            driverTripBadge.innerHTML = statusLabel;
+            driverTripDiv.innerHTML = `
+                <div class="info-row"><span class="info-label"><i class="fas fa-user"></i> Passageiro:</span><span class="info-value">${escapeHtml(ride.passengerName)}</span></div>
+                <div class="info-row"><span class="info-label"><i class="fas fa-map-pin"></i> Embarque:</span><span class="info-value">${escapeHtml(ride.pickup)}</span></div>
+                <div class="info-row"><span class="info-label"><i class="fas fa-flag-checkered"></i> Destino:</span><span class="info-value">${escapeHtml(ride.dropoff)}</span></div>
+                <div class="info-row"><span class="info-label"><i class="fas fa-money-bill-wave"></i> Valor:</span><span class="info-value price-highlight">R$ ${ride.price.toFixed(2)}</span></div>
+                <div class="map-mock"><i class="fas fa-road"></i> ${ride.pickup} → ${ride.dropoff}</div>
+                <div class="action-group" id="driverActionButtons"></div>
+            `;
+            const actionDiv = driverTripDiv.querySelector("#driverActionButtons");
+            if (ride.status === "requested") {
+                actionDiv.innerHTML = `<button id="acceptRideAction" class="small-btn success"><i class="fas fa-check-circle"></i> Aceitar</button>
+                                        <button id="rejectRideAction" class="small-btn danger"><i class="fas fa-times-circle"></i> Recusar</button>`;
+                document.getElementById("acceptRideAction")?.addEventListener("click", acceptRide);
+                document.getElementById("rejectRideAction")?.addEventListener("click", rejectRide);
+            } else if (ride.status === "accepted") {
+                actionDiv.innerHTML = `<button id="startTripDriverBtn" class="small-btn success"><i class="fas fa-play"></i> Iniciar viagem</button>`;
+                document.getElementById("startTripDriverBtn")?.addEventListener("click", startDriverTrip);
+            } else if (ride.status === "started") {
+                actionDiv.innerHTML = `<button id="finishTripDriverBtn" class="small-btn"><i class="fas fa-flag-checkered"></i> Finalizar</button>`;
+                document.getElementById("finishTripDriverBtn")?.addEventListener("click", finishDriverTrip);
+            } else {
+                actionDiv.innerHTML = `<button di
